@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{url_for('static', filename='css/style.css')}}">
+    <title>{{name_page}}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 80%;
+            margin: 0 auto;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+        thead tr:first-child th {
+            background-color: #0b1c30; /* Цвет шапки таблицы */
+            color: white;
+            text-align: center;
+            font-size: 1.2em;
+        }
+        thead tr:nth-child(2) th {
+            background-color: #f4f4f4; /* Светло-серый фон для названий столбцов */
+        }
+        tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        tbody tr:hover {
+            background-color: #f1f1f1;
+        }
+        .footer-text {
+            text-align: center;
+            margin-top: 20px;
+            font-style: italic;
+            color: #555;
+        }
+        a{
+        width: 50px;
+        }
+
+        /* Адаптивность для мобильных устройств */
+        @media (max-width: 768px) {
+            table {
+                width: 100%;
+                font-size: 0.9em;
+            }
+            th, td {
+                padding: 6px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.5em;
+            }
+            th, td {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="javascript:history.back()" style="display: inline-block; margin-bottom: 20px; padding: 10px 15px; background-color: #357ab8; color: white; text-decoration: none; border-radius: 6px;">Назад</a>
+    {% for graduate_table in graduates_data %}
+        <!-- Подпись сверху -->
+        <h2>СПИСОК ЛИЧНОГО СОСТАВА СУВОРОВЦЕВ </h2>
+
+        <!-- Таблица -->
+        <table>
+            <thead>
+                <!-- Общая надпись над всеми столбцами -->
+                <tr>
+                    <th colspan="5">{{graduate_table.header}}</th>
+                </tr>
+                <!-- Названия столбцов -->
+                <tr>
+                    <th>№ п/п</th>
+                    <th>Фамилия, имя, отчество</th>
+                    <th>Дата рождения</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for graduate in graduate_table.data %}
+                <tr>
+                    <td>{{ loop.index }}</td> <!-- Автоматическая нумерация -->
+                    <td>{{ graduate.name }}</td>
+                    <td>{{ graduate.date_birthday }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Надпись после таблицы -->
+        <div class="footer-text">
+            {{graduate_table.footer}}
+        </div>
+        <br><br><br><br><br>
+    {% endfor %}
+</body>
+<script src="/js/script.js"></script>
+</html>

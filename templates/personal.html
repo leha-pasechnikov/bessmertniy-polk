@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет</title>
+    <style>
+        body {
+    font-family: 'Roboto', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f7fb;
+    color: #333;
+    line-height: 1.6;
+}
+
+.user-info, .participants-list {
+    margin-bottom: 40px;
+    padding: 15px;
+    background-color: #fff;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+}
+
+.user-info h2, .participants-list h2 {
+    font-size: 1.8rem;
+    color: #2c3e50;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.participant-card {
+    border: 1px solid #e1e1e1;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    background-color: #fff;
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+    width: calc(33.33% - 20px);
+    margin-right: 20px;
+    box-sizing: border-box;
+}
+
+.participant-card:hover {
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    transform: translateY(-5px);
+}
+
+.participant-card img {
+    width: 120px;
+    object-fit: cover;
+    border-radius: 5px;
+    margin-right: 20px;
+}
+
+.participant-details {
+    flex-grow: 1;
+}
+
+.participant-details a {
+    text-decoration: none;
+    color: #3498db;
+    font-weight: 600;
+    font-size: 1.1rem;
+    transition: color 0.3s ease;
+}
+
+.participant-details a:hover {
+    color: #2980b9;
+    text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .participant-card {
+        flex-direction: column;
+        align-items: flex-start;
+        width: 100%;
+        margin-right: 0;
+        margin-bottom: 20px;
+    }
+
+    .participant-card img {
+        width: 100%;
+        height: auto;
+        margin-right: 0;
+        margin-bottom: 15px;
+    }
+}
+.button {
+  display: block;
+  width: fit-content;
+  margin-bottom: 10px;
+  padding: 10px 15px;
+  color: white;
+  text-decoration: none;
+  border-radius: 6px;
+  transition: background-color 0.3s ease;
+}
+
+.logout-button {
+  background-color: #c0392b;
+}
+
+.logout-button:hover {
+  background-color: #992d22;
+}
+
+.back-button {
+  background-color: #357ab8;
+}
+
+.back-button:hover {
+  background-color: #285f91;
+}
+
+
+.add-button {
+  background-color: #4CAF50;
+  float: right;
+  margin-down: 50px;
+}
+
+.add-button:hover {
+  background-color: #388E3C;
+}
+
+
+</style>
+</head>
+<body>
+    <div class="user-info">
+        <h2>Информация о пользователе</h2>
+        {% if user %}
+            <p><strong>Фамилия:</strong> {{ user.familia }}</p>
+            <p><strong>Имя:</strong> {{ user.ima }}</p>
+            <p><strong>Отчество:</strong> {{ user.otchestvo }}</p>
+        {% else %}
+            <p>Информация о пользователе не найдена.</p>
+        {% endif %}
+        <a href="/add_info" class="button add-button">Добавить нового участника</a>
+        <a href="/logout" class="button logout-button">Выйти</a>
+        <a href="javascript:history.back()" class="button back-button">Назад</a>
+    </div>
+
+
+
+    <div class="participants-list">
+        <h2>Добавленные участники</h2>
+        {% if participant %}
+            {% for p in participant %}
+                <div class="participant-card">
+                    <img src="{% if p.main_image_url %}/static/{{ p.main_image_url }}{% else %}/static/images/example_profile.jpg{% endif %}" alt="Фото участника">
+                    <div class="participant-details">
+                        <a href="/hero/{{ p.id }}">
+                            {{ p.familia }} {{ p.ima }} {{ p.otchestvo }}
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>Участники не найдены.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

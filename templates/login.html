@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход</title>
+    <link rel="stylesheet" href="{{url_for('static', filename='css/style.css')}}">
+</head>
+<body>
+    <header>
+        <div class="header-top">
+            <div class="logo-container">
+                <a href="{{ url_for('routes.index') }} " class="title-link"><h1>В ОДНОМ СТРОЮ ДЕД-ОТЕЦ-СЫН-ВНУК</h1></a>
+                <blockquote class="suvarov-quote">
+                    «Храни в памяти имена великих людей и в своих походах и действиях с благоразумием следуй их примеру».
+                </blockquote>
+            </div>
+            <div class="contact-buttons">
+                <button class="button" id="contact-btn">
+                    <span class="btn-text"></span>
+                    <img class="btn-icon" src="/static/images/contacts.webp" alt="Контакты">
+                </button>
+                <a href="https://t.me/msvu_support_bot" class="button">
+                    <span class="btn-text"></span>
+                    <img class="btn-icon" src="/static/images/telegramm.webp" alt="Задать вопрос">
+                </a>
+               <button class="button" id="pismo" onclick="location.href='/get-pismo'">
+                    <span class="btn-text"></span>
+                    <img class="btn-icon" src="/static/images/letter_in_future.jpg" alt="Письмо">
+                </button>
+            </div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="{{ url_for('routes.educational') }}">Образовательные организации</a></li>
+                <li><a href="{{ url_for('routes.heroes') }}">Наши Герои</a></li>
+                <li><a href="{{ url_for('routes.graduates') }}">Наши Защитники</a></li>
+                <li><a href="{{ url_for('routes.dynasty') }}">Династии</a></li>
+                <li><a href="{{ url_for('routes.tables') }}">Выпускники</a></li>
+                <li><a href="{{ url_for('routes.add_info') }}">Заявка на добавление</a></li>
+                {% if session.id %}
+                    <li><a href="{{ url_for('routes.personal') }}">Личный кабинет</a></li>
+                {% else %}
+                    <li><a href="{{ url_for('routes.login') }}">Вход</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="login">
+            <h2>Вход</h2>
+                <form id="loginForm" method="POST" action="/login">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <label for="email">Логин:</label>
+                    <input type="text" id="email" name="login" required><br><br>
+                    <label for="password">Пароль:</label>
+                    <input type="password" id="password" name="password" required><br><br>
+                    <input type="submit" value="Войти">
+                    <a href="{{ url_for('routes.forget_password') }}">Забыли пароль?</a>
+                </form>
+
+
+                <!-- Добавьте элемент для вывода сообщений -->
+                <div id="message" style="color: red; font-weight: bold;"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Бессмертный полк МсСВУ</p>
+    </footer>
+    <script src="/js/script.js"></script>
+    <script>
+document.getElementById('loginForm').addEventListener('submit', function(event) {
+    event.preventDefault();
+
+    const formData = new FormData(this);
+
+    fetch('/login', {
+        method: 'POST',
+        body: formData
+    })
+    .then(async response => {
+        // Если редирект — просто переходи по новой ссылке
+        if (response.redirected) {
+            window.location.href = response.url;
+            return;
+        }
+
+        const contentType = response.headers.get('content-type');
+
+        // Проверяем, что это JSON — если да, обрабатываем
+        if (contentType && contentType.includes('application/json')) {
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || 'Ошибка входа');
+            }
+
+            alert('Вход выполнен успешно!');
+            // можно делать доп. действия, если нужно
+        } else {
+            throw new Error('Неожиданный формат ответа от сервера');
+        }
+    })
+    .catch(error => {
+        document.getElementById('message').textContent = error.message;
+    });
+});
+</script>
+    <!-- Модальное окно "Контакты" -->
+    <div id="contact-modal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Контакты</h2>
+
+        <!-- Email основной -->
+        <p>Email Пасечников Алексей:
+          <a href="mailto:pasechnikov.2025@mail.ru" id="email-address">pasechnikov.2025@mail.ru</a>
+          <button onclick="copyToClipboard('email-address')">📋</button>
+        </p>
+
+        <!-- Email дубль -->
+        <p>Email Лукьнов Дмитрий:
+          <a href="mailto:lukianov.program@mail.ru" id="email-duplicate">lukianov.program@mail.ru</a>
+          <button onclick="copyToClipboard('email-duplicate')">📋</button>
+        </p>
+
+        <!-- GitHub основной -->
+        <p>GitHub Пасечников Алексей:
+          <a href="https://github.com/leha-pasechnikov" id="github-link" target="_blank">github.com/leha-pasechnikov</a>
+          <button onclick="copyToClipboard('github-link')">📋</button>
+        </p>
+
+        <!-- GitHub дубль -->
+        <p>GitHub Лукьянов Дмитрий:
+          <a href="https://github.com/ALMAZprod796" id="github-duplicate" target="_blank">github.com/ALMAZprod796</a>
+          <button onclick="copyToClipboard('github-duplicate')">📋</button>
+        </p>
+          <!-- Новый контакт Герман Евгений Юрьевич -->
+        <p>Телефон:
+          <a href="tel:+79850345124" id="phone-number">+7 (985) 034-51-24</a>
+          <button onclick="copyToClipboard('phone-number')">📋</button>
+        </p>
+
+        <div id="copy-message" style="color: green; font-size: 14px; margin-top: 10px; display: none;">
+          Скопировано!
+        </div>
+      </div>
+    </div>
+</body>
+</html>

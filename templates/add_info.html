@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добавление участника</title>
+    <style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 40px;
+        background-color: #f9f9f9;
+    }
+
+    form {
+        max-width: 600px;
+        margin: 0 auto;
+        background: #fff;
+        padding: 30px 40px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border-radius: 10px;
+    }
+
+    label {
+        display: block;
+        margin-top: 15px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    input, textarea, select {
+        width: 100%;
+        padding: 10px 12px;
+        margin-top: 6px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        box-sizing: border-box;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+        border-color: #007BFF;
+        box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+        outline: none;
+    }
+
+    button {
+        margin-top: 25px;
+        padding: 12px 20px;
+        background-color: #007BFF;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.3s;
+    }
+
+    button:hover {
+        background-color: #0056b3;
+    }
+
+    .notification {
+        margin-top: 25px;
+        padding: 12px 16px;
+        border-radius: 6px;
+        display: none;
+        font-weight: bold;
+    }
+
+    .success {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .error {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+
+    .dynamic-field {
+        margin-top: 15px;
+        position: relative;
+    }
+
+    .remove-btn {
+        padding: 10px 16px;
+        font-size: 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+        margin-top: 8px;
+        background-color: #dc3545;
+    }
+
+    .remove-btn:hover {
+        background-color: #b02a37;
+    }
+   </style>
+</head>
+<body>
+    <!-- Кнопка возврата назад -->
+    <a href="javascript:history.back()" style="display: inline-block; margin-bottom: 20px; padding: 10px 15px; background-color: #357ab8; color: white; text-decoration: none; border-radius: 6px;">Назад</a>
+
+    <!-- Форма для добавления участника -->
+    <form id="participantForm" action="/participant/0" method="POST" enctype="multipart/form-data">
+<!--        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">-->
+        <h2>Добавить участника</h2>
+        <label for="familia">Фамилия(обязательно):</label>
+        <input type="text" id="familia" name="familia" required>
+        <label for="ima">Имя(обязательно):</label>
+        <input type="text" id="ima" name="ima" required>
+        <label for="otchestvo">Отчество:</label>
+        <input type="text" id="otchestvo" name="otchestvo">
+        <label for="birth_date">Дата рождения:</label>
+        <input type="date" id="birth_date" name="birth_date">
+        <label for="birth_place">Место рождения:</label>
+        <input type="text" id="birth_place" name="birth_place">
+        <label for="dearth_date">Дата смерти:</label>
+        <input type="date" id="dearth_date" name="dearth_date">
+        <label for="dearth_place">Место смерти:</label>
+        <input type="text" id="dearth_place" name="dearth_place">
+        <label for="study">Образование:</label>
+        <textarea id="study" name="study"></textarea>
+        <label for="military_units">Воинские части:</label>
+        <textarea id="military_units" name="military_units"></textarea>
+        <label for="combat_operations">Участие в боевых операциях:</label>
+        <textarea id="combat_operations" name="combat_operations"></textarea>
+        <label for="military_burial">Военное захоронение:</label>
+        <textarea id="military_burial" name="military_burial"></textarea>
+        <label for="user_history">История пользователя:</label>
+        <textarea id="user_history" name="user_history"></textarea>
+        <label for="main_image_url">Главное изображение:</label>
+        <input type="file" id="main_image_url" name="file" accept=".png,.jpg,.jpeg,.webp">
+        <label for="is_graduate">Статус(обязательно):</label>
+        <select id="is_graduate" name="is_graduate">
+            <option value="" disabled selected>Выберите статус</option>
+            <option value="1">Защитник</option>
+            <option value="0">Герой</option>
+        </select>
+        <button id="ButtonParticipantForm" type="submit">Добавить участника</button>
+    </form>
+
+    <!-- Добавление изображений -->
+    <div id="imageUploadSection" style="display: none;">
+        <h3>Добавить изображения для участника</h3>
+        <div id="imageFieldsContainer">
+            <div class="dynamic-field">
+                <input type="file" class="image-file" accept=".png,.jpg,.jpeg,.webp">
+                <button type="button" class="remove-btn">Удалить</button>
+            </div>
+        </div>
+        <button id="addImageFieldButton" type="button">+</button>
+        <button id="uploadImagesButton">Загрузить изображения</button>
+    </div>
+
+    <!-- Добавление наград -->
+    <div id="rewardSection" style="display: none;">
+        <h3>Добавить награды для участника</h3>
+        <div id="rewardFieldsContainer">
+            <div class="dynamic-field">
+                <textarea class="reward-text" placeholder="Описание награды"></textarea>
+                <input type="file" class="reward-image-file" accept=".png,.jpg,.jpeg,.webp">
+                <button type="button" class="remove-btn">Удалить</button>
+            </div>
+        </div>
+        <button id="addRewardFieldButton" type="button">+</button>
+        <button id="addRewardsButton">Добавить награды</button>
+    </div>
+
+    <!-- Уведомления -->
+    <div id="notification" class="notification"></div>
+
+    <script>
+        const csrfToken = "{{ csrf_token() }}";
+        let participantId = null;
+
+        // Отправка данных участника
+        document.getElementById('participantForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const formData = new FormData();
+            const fields = [
+                'familia',
+                'ima',
+                'otchestvo',
+                'birth_date',
+                'birth_place',
+                'dearth_date',
+                'dearth_place',
+                'study',
+                'military_units',
+                'combat_operations',
+                'military_burial',
+                'user_history',
+                'is_graduate'
+            ];
+
+            fields.forEach(field => {
+                const value = document.getElementById(field)?.value?.trim();
+                if (value) {
+                    formData.append(field, value);
+                }
+            });
+
+            const fileInput = document.getElementById('main_image_url');
+            if (fileInput.files.length > 0) {
+                formData.append('file', fileInput.files[0]);
+            }
+
+            fetch('/participant/0', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken // Передача CSRF-токена в заголовке
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    showNotification('success', data.message);
+                    participantId = data.id;
+                    document.querySelectorAll('#participantForm input, #participantForm textarea, #participantForm select').forEach(el => el.disabled = true);
+                    document.getElementById('imageUploadSection').style.display = 'block';
+                    document.getElementById('rewardSection').style.display = 'block';
+                    document.getElementById('ButtonParticipantForm').disabled = true;
+                } else {
+                    showNotification('error', data.message);
+                }
+            })
+            .catch(error => {
+                showNotification('error', 'Произошла ошибка при отправке данных.');
+            });
+        });
+
+        const maxImage = 5; // Максимальное количество доп. изображений
+        const maxReward = 25; // Максимальное количество наград
+
+        // Функция для отправки файла на сервер
+        async function uploadFile(url, file, additionalData = {}) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            for (const [key, value] of Object.entries(additionalData)) {
+                formData.append(key, value);
+            }
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken // Передача CSRF-токена в заголовке
+                },
+                body: formData
+            });
+
+            return response.json();
+        }
+
+        // Обработчик для загрузки изображений
+        document.getElementById('uploadImagesButton').addEventListener('click', async function () {
+            const imageFields = document.querySelectorAll('#imageFieldsContainer .image-file');
+            let successCount = 0;
+
+            for (const field of imageFields) {
+                // Проверяем, был ли файл уже отправлен
+                if (field.dataset.uploaded === 'true') continue;
+
+                if (!field.files.length) continue;
+
+                const file = field.files[0];
+                if (file.size > 10 * 1024 * 1024) { // Проверка размера файла (не более 10 МБ)
+                    showNotification('error', `Файл ${file.name} слишком большой.`);
+                    continue;
+                }
+
+                const response = await uploadFile(`/image_participant/${participantId}/0`, file);
+
+                if (response.status === 'success') {
+                    successCount++;
+                    field.disabled = true; // Блокировка поля после успешной загрузки
+                    field.closest('.dynamic-field').style.backgroundColor = '#e6ffe6'; // Подсветка успеха
+                    field.dataset.uploaded = 'true'; // Помечаем как отправленное
+                } else {
+                    showNotification('error', `Ошибка при загрузке файла ${file.name}: ${response.message}`);
+                    field.closest('.dynamic-field').style.backgroundColor = '#ffe6e6'; // Подсветка ошибки
+                }
+            }
+
+            if (successCount > 0) {
+                showNotification('success', `${successCount} изображение(я) успешно загружено.`);
+            }
+        });
+
+        // Обработчик для добавления наград
+        document.getElementById('addRewardsButton').addEventListener('click', async function () {
+            const rewardFields = document.querySelectorAll('#rewardFieldsContainer .dynamic-field');
+            let successCount = 0;
+
+            for (const field of rewardFields) {
+                console.log(field.dataset.uploaded);
+                // Проверяем, была ли награда уже отправлена
+                if (field.dataset.uploaded === 'true') continue;
+
+                const textArea = field.querySelector('.reward-text');
+                const fileInput = field.querySelector('.reward-image-file');
+
+                const text = textArea.value.trim();
+                if (!text) {
+                    showNotification('error', 'Описание награды не может быть пустым.');
+                    field.style.backgroundColor = '#ffe6e6';
+                    continue;
+                }
+
+                let file = null;
+                if (fileInput.files.length > 0) {
+                    file = fileInput.files[0];
+                    if (file.size > 10 * 1024 * 1024) { // Проверка размера файла (не более 10 МБ)
+                        showNotification('error', `Файл ${file.name} слишком большой.`);
+                        field.style.backgroundColor = '#ffe6e6';
+                        continue;
+                    }
+                }
+
+                // Создаем объект FormData для отправки данных
+                const formData = new FormData();
+                formData.append('text_reward', text);
+                if (file) {
+                    formData.append('file', file);
+                }
+
+                // Отправляем данные на сервер
+                const response = await fetch(`/reward/${participantId}/0`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrfToken // Передача CSRF-токена в заголовке
+                    },
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    successCount++;
+                    textArea.disabled = true;
+                    fileInput.disabled = true;
+                    field.style.backgroundColor = '#e6ffe6'; // Подсветка успеха
+                    field.dataset.uploaded = 'true'; // Помечаем как отправленное
+                } else {
+                    showNotification('error', `Ошибка при добавлении награды: ${response.message}`);
+                    field.style.backgroundColor = '#ffe6e6'; // Подсветка ошибки
+                }
+            }
+
+            if (successCount > 0) {
+                showNotification('success', `${successCount} награда(ы) успешно добавлены.`);
+            }
+        });
+
+        // Ограничение на количество полей для изображений
+        document.getElementById('addImageFieldButton').addEventListener('click', function () {
+            const container = document.getElementById('imageFieldsContainer');
+            if (container.children.length >= maxImage) {
+                showNotification('error', `Можно добавить не более ${maxImage} изображений.`);
+                return;
+            }
+
+            const newField = document.createElement('div');
+            newField.className = 'dynamic-field';
+            newField.innerHTML = `
+                <input type="file" class="image-file" accept=".png,.jpg,.jpeg,.webp">
+                <button type="button" class="remove-btn">Удалить</button>
+            `;
+            container.appendChild(newField);
+
+            newField.querySelector('.remove-btn').addEventListener('click', function () {
+                container.removeChild(newField);
+            });
+        });
+
+        // Ограничение на количество полей для наград
+        document.getElementById('addRewardFieldButton').addEventListener('click', function () {
+            const container = document.getElementById('rewardFieldsContainer');
+            if (container.children.length >= maxReward) {
+                showNotification('error', `Можно добавить не более ${maxReward} наград.`);
+                return;
+            }
+
+            const newField = document.createElement('div');
+            newField.className = 'dynamic-field';
+            newField.innerHTML = `
+                <textarea class="reward-text" placeholder="Описание награды"></textarea>
+                <input type="file" class="reward-image-file" accept=".png,.jpg,.jpeg,.webp">
+                <button type="button" class="remove-btn">Удалить</button>
+            `;
+            container.appendChild(newField);
+
+            newField.querySelector('.remove-btn').addEventListener('click', function () {
+                container.removeChild(newField);
+            });
+        });
+
+        // Функция для отображения уведомлений
+        function showNotification(type, message) {
+            const notification = document.getElementById('notification');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            notification.style.display = 'block';
+
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

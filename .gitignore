@@ -1,0 +1,24 @@
+# created by virtualenv automatically
+config.py 
+pyvenv.cfg
+
+# Настройки PyCharm
+.idea/
+
+# Виртуальное окружение
+venv/
+Lib/
+Scripts/
+bin/
+
+# Логи
+сайт/app.log
+run_scripts.log
+логирование_доступа_в_интернет/internet_status.log
+резервное_копирование/backup.log
+телеграмм_бот/telegram.log
+
+# Кеш Python
+__pycache__/
+*.pyc
+*.pyo

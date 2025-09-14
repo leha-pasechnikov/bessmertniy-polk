@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Образовательные организации МcСВУ</title>
+    <link rel="stylesheet" href="{{url_for('static', filename='css/style.css')}}">
+</head>
+<style>
+.modal {
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: none;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background-color: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  width: 400px;
+  text-align: center;
+  position: relative;
+  color: black;
+}
+
+.modal-content p {
+  color: black;
+}
+
+.modal-content button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  margin-left: 5px;
+}
+
+.close {
+  position: absolute;
+  top: 10px;
+  right: 20px;
+  font-size: 24px;
+  font-weight: bold;
+  color: #000;
+  cursor: pointer;
+}
+
+.close:hover {
+  color: red;
+}
+
+.contact-buttons {
+  margin: 20px;
+}
+
+.modal-content h2 {
+  color: black;
+}
+
+#military-education a,
+#military-education a:visited {
+  color: #333;
+  text-decoration: none;
+}
+
+#military-education a:hover {
+  text-decoration: underline;
+}
+
+
+</style>
+<body>
+    <header>
+        <div class="header-top">
+            <div class="logo-container">
+                <a href="{{ url_for('routes.index') }}" class="title-link"><h1>В ОДНОМ СТРОЮ ДЕД-ОТЕЦ-СЫН-ВНУК</h1></a>
+                <blockquote class="suvarov-quote">
+                    «Храни в памяти имена великих людей и в своих походах и действиях с благоразумием следуй их примеру».
+                </blockquote>
+            </div>
+<div class="contact-buttons">
+    <button class="button" id="contact-btn">
+        <span class="btn-text"></span>
+        <img class="btn-icon" src="/static/images/contacts.webp" alt="Контакты">
+    </button>
+    <a href="https://t.me/msvu_support_bot" class="button">
+        <span class="btn-text"></span>
+        <img class="btn-icon" src="/static/images/telegramm.webp" alt="Задать вопрос">
+    </a>
+   <button class="button" id="pismo" onclick="location.href='/get-pismo'">
+        <span class="btn-text"></span>
+        <img class="btn-icon" src="/static/images/letter_in_future.jpg" alt="Письмо">
+    </button>
+</div>
+
+        </div>
+        <nav>
+             <ul>
+                <li><a href="{{ url_for('routes.educational') }}">Образовательные организации</a></li>
+                <li><a href="{{ url_for('routes.heroes') }}">Наши Герои</a></li>
+                <li><a href="{{ url_for('routes.graduates') }}">Наши Защитники</a></li>
+                <li><a href="{{ url_for('routes.dynasty') }}">Династии</a></li>
+                <li><a href="{{ url_for('routes.tables') }}">Выпускники</a></li>
+                <li><a href="{{ url_for('routes.add_info') }}">Заявка на добавление</a></li>
+                {% if session.id %}
+                    <li><a href="{{ url_for('routes.personal') }}">Личный кабинет</a></li>
+                {% else %}
+                    <li><a href="{{ url_for('routes.login') }}">Вход</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+ <main>
+  <section id="military-education">
+              <h2>Образовательные учреждения Министерства обороны РФ</h2>
+
+              <h3>Президентские кадетские училища</h3>
+              <ul>
+                <li><a href="https://kempcu.mil.ru/" target="_blank">Кемеровское президентское кадетское училище</a></li>
+                <li><a href="https://kpku.mil.ru/" target="_blank">Краснодарское президентское кадетское училище</a></li>
+                <li><a href="https://kpcu.mil.ru/" target="_blank">Кызылское президентское кадетское училище</a></li>
+                <li><a href="https://opku.mil.ru/" target="_blank">Оренбургское президентское кадетское училище</a></li>
+                <li><a href="https://ppku.mil.ru/" target="_blank">Петрозаводское президентское кадетское училище</a></li>
+                <li><a href="https://spkvu.mil.ru/" target="_blank">Ставропольское президентское кадетское училище</a></li>
+                <li><a href="https://tpku.mil.ru/" target="_blank">Тюменское президентское кадетское училище</a></li>
+              </ul>
+
+              <h3>Кадетские корпуса</h3>
+              <ul>
+                <li><a href="https://www.moskv.ru/" target="_blank">Московский кадетский корпус «Пансион воспитанниц Министерства обороны Российской Федерации»</a></li>
+                <li><a href="https://spbkv.mil.ru/" target="_blank">Санкт-Петербургский кадетский корпус «Пансион воспитанниц Министерства обороны Российской Федерации»</a></li>
+                <li><a href="https://akdk.ru/" target="_blank">Аксайский Данилы Ефремова казачий кадетский корпус</a></li>
+                <li><a href="https://kmkvc.mil.ru/" target="_blank">Кронштадтский морской кадетский военный корпус</a></li>
+                <li><a href="https://spbkvk.mil.ru/" target="_blank">Санкт-Петербургский кадетский военный корпус имени князя Александра Невского</a></li>
+                <li><a href="https://omskcadet.mil.ru/" target="_blank">Омский кадетский военный корпус</a></li>
+                <li><a href="https://vva.mil.ru/" target="_blank">Кадетский корпус (инженерная школа) ВУНЦ ВВС «Военно-воздушная академия имени профессора Н.Е. Жуковского и Ю.А. Гагарина»</a></li>
+                <li><a href="https://vifk.mil.ru/" target="_blank">Кадетский корпус (спортивная школа) Военного института физической культуры</a></li>
+                <li><a href="https://vas.mil.ru/" target="_blank">Кадетский корпус (школа IT-технологий) Военной академии связи имени Маршала Советского Союза С.М. Буденного</a></li>
+              </ul>
+
+              <h3>Суворовские военные училища</h3>
+              <ul>
+                <li><a href="https://eksvu.mil.ru/" target="_blank">Екатеринбургское суворовское военное училище</a></li>
+                <li><a href="https://irkutsk-svu.mil.ru/" target="_blank">Иркутское суворовское военное училище</a></li>
+                <li><a href="https://ksvu.mil.ru/" target="_blank">Казанское суворовское военное училище</a></li>
+                <li><a href="https://msvu.mil.ru/" target="_blank">Московское суворовское ордена почёта училище министерства обороны российской федерации</a></li>
+                <li><a href="https://psvu.mil.ru/" target="_blank">Пермское суворовское военное училище</a></li>
+                <li><a href="https://spbsvu.mil.ru/" target="_blank">Санкт-Петербургское суворовское военное училище</a></li>
+                <li><a href="https://nksvu.mil.ru/" target="_blank">Северо-Кавказское суворовское военное училище</a></li>
+                <li><a href="https://tsvu.mil.ru/" target="_blank">Тверское суворовское военное училище</a></li>
+                <li><a href="https://tsvu.mil.ru/" target="_blank">Тульское суворовское военное училище</a></li>
+                <li><a href="https://ulsvu.mil.ru/" target="_blank">Ульяновское гвардейское суворовское военное училище</a></li>
+                <li><a href="https://usvu.mil.ru/" target="_blank">Уссурийское суворовское военное училище</a></li>
+                <li><a href="https://mvmu.mil.ru/" target="_blank">Московское военно-музыкальное училище имени генерал-лейтенанта В.М. Халилова</a></li>
+              </ul>
+
+              <h3>Нахимовское военно-морское училище и его филиалы</h3>
+              <ul>
+                <li><a href="https://nvmu.mil.ru/" target="_blank">Нахимовское военно-морское училище</a></li>
+                <li><a href="https://nvmu.mil.ru/Vladivostok" target="_blank">Филиал в г. Владивостоке</a></li>
+                <li><a href="https://nvmu.mil.ru/Sevastopol" target="_blank">Филиал в г. Севастополе</a></li>
+                <li><a href="https://nvmu.mil.ru/Kaliningrad" target="_blank">Филиал в г. Калининграде</a></li>
+                <li><a href="https://nvmu.mil.ru/Murmansk" target="_blank">Филиал в г. Мурманске</a></li>
+                <li><a href="https://nvmu.mil.ru/Mariupol" target="_blank">Филиал в г. Мариуполе</a></li>
+              </ul>
+
+            <p>Полный перечень образовательных организаций можно найти на <a href="https://ens.mil.ru/education/secondary.htm" target="_blank">официальном сайте Министерства обороны РФ</a>.</p>
+  </section>
+ </main>
+
+    <!-- Модальное окно "Контакты" -->
+    <div id="contact-modal" class="modal">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Контакты</h2>
+
+        <!-- Email основной -->
+        <p>Email Пасечников Алексей:
+          <a href="mailto:pasechnikov.2025@mail.ru" id="email-address">pasechnikov.2025@mail.ru</a>
+          <button onclick="copyToClipboard('email-address')">📋</button>
+        </p>
+
+        <!-- Email дубль -->
+        <p>Email Лукьнов Дмитрий:
+          <a href="mailto:lukianov.program@mail.ru" id="email-duplicate">lukianov.program@mail.ru</a>
+          <button onclick="copyToClipboard('email-duplicate')">📋</button>
+        </p>
+
+        <!-- GitHub основной -->
+        <p>GitHub Пасечников Алексей:
+          <a href="https://github.com/leha-pasechnikov" id="github-link" target="_blank">github.com/leha-pasechnikov</a>
+          <button onclick="copyToClipboard('github-link')">📋</button>
+        </p>
+
+        <!-- GitHub дубль -->
+        <p>GitHub Лукьянов Дмитрий:
+          <a href="https://github.com/ALMAZprod796" id="github-duplicate" target="_blank">github.com/ALMAZprod796</a>
+          <button onclick="copyToClipboard('github-duplicate')">📋</button>
+        </p>
+          <!-- Новый контакт Герман Евгений Юрьевич -->
+        <p>Телефон:
+          <a href="tel:+79850345124" id="phone-number">+7 (985) 034-51-24</a>
+          <button onclick="copyToClipboard('phone-number')">📋</button>
+        </p>
+
+        <div id="copy-message" style="color: green; font-size: 14px; margin-top: 10px; display: none;">
+          Скопировано!
+        </div>
+      </div>
+    </div>
+
+    <footer>
+        <div class="footer-top">
+          <p>&copy; 2025 Бессмертный полк МсСВУ</p>
+        </div>
+    </footer>
+    <script src="/js/script.js"></script>
+</body>
+</html>
+

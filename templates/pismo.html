@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Письмо в будущее</title>
+    <a href="javascript:history.back()" style="position: fixed; top: 20px; left: 20px; padding: 10px 15px; background-color: #357ab8; color: white; text-decoration: none; border-radius: 6px; z-index: 1000;">Назад</a>
+    <style>
+body {
+  margin: 0;
+  background: linear-gradient(to right, #e0eafc, #cfdef3);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+  font-family: 'Georgia', serif; /* Используем шрифт с винтажным стилем */
+}
+
+.container {
+  position: relative;
+  width: 600px;
+  height: 400px;
+}
+
+.paper {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: #f4e1b2; /* Цвет старой бумаги */
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  box-sizing: border-box;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 3s ease;
+  border-radius: 10px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  background-image: url('https://www.transparenttextures.com/patterns/old-map.png'); /* Добавление текстуры старой бумаги */
+  background-size: cover;
+}
+
+.year {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  font-size: 20px;
+  font-weight: bold;
+  color: #333;
+  font-family: 'Georgia', serif;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2); /* Немного теней для текста */
+}
+
+.cut {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 50%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.triangle {
+  position: absolute;
+  width: 100%;
+  height: 200%;
+  z-index: 3;
+  background: transparent;
+  transition: transform 3s ease, opacity 3s ease;
+}
+
+.triangle-left {
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+  background-color: #b22222;
+}
+
+.triangle-right {
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  background-color: #b22222;
+}
+
+.text {
+  font-size: 13px;
+  color: #4b4b4b; /* Цвет текста (старый, не яркий) */
+  opacity: 1;
+  max-height: 100%;
+  overflow-y: auto;
+  text-align: left;
+  font-family: 'Courier New', Courier, monospace; /* Используем шрифт, который выглядит как машинописный */
+  line-height: 1.6;
+  letter-spacing: 0.5px;
+}
+
+.signature {
+  font-style: italic;
+  margin-top: 20px;
+}
+
+.envelope {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: crimson;
+  z-index: 1;
+  transition: transform 2.5s ease, opacity 1s ease;
+}
+
+.flap {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 50%;
+  background: darkred;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  z-index: 4;
+  transition: transform 1s ease, opacity 1s ease;
+  transform-origin: top center;
+}
+
+.flap.open {
+  transform: rotateX(180deg);
+}
+
+.envelope.fly {
+  transform: translateY(600px);
+  opacity: 0;
+}
+
+.flap.fly {
+  transform: translateY(600px) rotateX(180deg);
+  opacity: 0;
+  transition: transform 2.5s ease, opacity 1s ease;
+}
+
+.cut.fly .triangle-left,
+.cut.fly .triangle-right {
+  transform: translateY(600px);
+  opacity: 0;
+  transition: transform 2.5s ease, opacity 1s ease;
+}
+
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Прорези -->
+    <div class="cut">
+        <div class="triangle triangle-left"></div>
+        <div class="triangle triangle-right"></div>
+    </div>
+
+    <!-- Бумага -->
+    <div class="paper">
+        <div class="text">
+            <h1>Дорогие будущие учащиеся!</h1>
+            <p>
+                Приветствуем вас на пороге нового этапа вашей жизни! Учеба — это не только время для получения знаний, но
+                и возможность открыть в себе новые таланты, научиться мыслить шире и строить свое будущее.
+            </p>
+            <p>
+                Не бойтесь трудностей: ошибки — это опыт, который делает нас сильнее. Цените каждый момент, общайтесь с
+                преподавателями и одногруппниками, ведь они станут вашими наставниками и друзьями. Помните, что успех
+                приходит к тем, кто стремится к нему с упорством и любопытством.
+            </p>
+            <div class="signature">
+                С наилучшими пожеланиями,<br>
+                Суворовцы!
+            </div>
+        </div>
+
+        <!-- Добавляем год -->
+        <div class="year">2025г.</div>
+    </div>
+
+
+    <!-- Конверт -->
+    <div class="envelope"></div>
+    <div class="flap"></div>
+</div>
+
+<script>
+  const flap = document.querySelector('.flap');
+  const envelope = document.querySelector('.envelope');
+  const cut = document.querySelector('.cut');
+
+  setTimeout(() => {
+    flap.classList.add('open');
+  }, 1000);
+
+  setTimeout(() => {
+    envelope.classList.add('fly');
+    flap.classList.add('fly');
+    cut.classList.add('fly'); /* Добавляем класс для анимации треугольников */
+  }, 2500);
+
+</script>
+
+</body>
+</html>

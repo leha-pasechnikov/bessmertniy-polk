@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Информация о герое</title>
+    <style>
+        body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 20px;
+    background-color: #f4f6f8;
+    color: #333;
+    line-height: 1.6;
+}
+
+.hero-info {
+    max-width: 800px;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.3s ease-in-out;
+}
+
+.hero-info:hover {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.hero-info h1 {
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 2em;
+    color: #222;
+}
+
+.hero-info img.main-image {
+    max-width: 400px;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    display: block;
+    margin: 0 auto;
+}
+
+
+.gallery {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+    justify-content: center;
+}
+
+.gallery img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s ease-in-out;
+}
+
+.gallery img:hover {
+    transform: scale(1.05);
+}
+
+.rewards {
+    margin-top: 30px;
+}
+
+.reward-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 12px;
+}
+
+.reward-item img {
+    max-width: 90px;
+    height: auto;
+    border-radius: 8px;
+}
+
+.button {
+    display: inline-block;
+    padding: 10px 18px;
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+    border-radius: 6px;
+    text-align: center;
+    margin-right: 10px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.button:hover {
+    transform: scale(1.03);
+}
+
+.button.save {
+    background-color: #0d6efd;
+}
+
+.button.save:hover {
+    background-color: #0a58ca;
+}
+
+.button.delete {
+    background-color: #dc3545;
+}
+
+.button.delete:hover {
+    background-color: #bb2d3b;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+.modal-content {
+    background: #fff;
+    padding: 25px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 1.5em;
+}
+
+.close-modal {
+    cursor: pointer;
+    font-size: 26px;
+    color: #999;
+    transition: color 0.2s ease;
+}
+
+.close-modal:hover {
+    color: #333;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1em;
+}
+
+.dynamic-field {
+    margin-top: 10px;
+    position: relative;
+}
+
+.remove-btn {
+    padding: 10px 16px;
+    font-size: 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin-top: 8px;
+}
+
+.remove-btn:hover {
+    background-color: #c82333;
+}
+
+.notification {
+    margin-top: 25px;
+    padding: 12px;
+    border-radius: 6px;
+    display: none;
+    font-weight: bold;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.success {
+    background-color: #d1e7dd;
+    color: #0f5132;
+}
+
+.error {
+    background-color: #f8d7da;
+    color: #842029;
+}
+/* Модальное окно */
+.modal {
+    display: none; /* по умолчанию скрыто */
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+    padding: 40px 0;
+}
+
+/* Контент внутри модального окна */
+.modal-content {
+    background-color: #fff;
+    margin: auto;
+    padding: 30px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 800px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.2);
+    position: relative;
+}
+
+/* Заголовок модалки */
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #eee;
+    margin-bottom: 20px;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.close-modal {
+    font-size: 26px;
+    cursor: pointer;
+}
+
+/* Группы полей */
+.form-group {
+    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+label {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+input[type="text"],
+input[type="date"],
+input[type="file"],
+textarea,
+select {
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+/* Кнопки */
+button {
+    padding: 10px 16px;
+    font-size: 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.button:hover {
+    background-color: #c82333;
+}
+
+
+#addImageFieldButton,
+#addRewardFieldButton,
+.delete-img-participant-btn,
+.remove-btn-reward,
+.delete-image-reward {
+    background-color: #e0e0e0;
+    margin-top: 8px;
+}
+
+#addImageFieldButton:hover,
+#addRewardFieldButton:hover {
+    background-color: #d0d0d0;
+}
+
+/* Картинки */
+.image-container img,
+.dynamic-field img {
+    max-width: 100px;
+    border-radius: 4px;
+    margin-top: 5px;
+}
+
+/* Динамические поля */
+.dynamic-field {
+    margin-bottom: 15px;
+    padding: 10px;
+    background-color: #f9f9f9;
+    border: 1px dashed #ccc;
+    border-radius: 6px;
+}
+
+/* Уведомление */
+.notification {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #323232;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 6px;
+    display: none;
+    z-index: 2000;
+}
+
+</style>
+</head>
+<body>
+
+<div class="hero-info">
+    <a href="javascript:history.back()" style="display: inline-block; margin-bottom: 20px; padding: 10px 15px; background-color: #357ab8; color: white; text-decoration: none; border-radius: 6px;">Назад</a>
+    <!-- Основная информация -->
+    <h1>{{ dynasti_man.name }}</h1>
+    <h1>{{ dynasti_man.generation }}</h1>
+
+    <!-- Главное изображение -->
+    {% if dynasti_man.image_path %}
+    <img src="{{ '/static/' + dynasti_man.image_path }}" alt="Главное изображение" class="main-image">
+    {% endif %}
+
+    <!-- Базовая информация -->
+    <p><strong></strong> {{ dynasti_man.info}}</p>
+
+</div>
+
+
+
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: radial-gradient(#252222 20%, #000000 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: #333;
+}
+
+.error-container {
+    text-align: center;
+    background-color: #111320;
+    box-shadow: 0 0 50px rgba(233, 207, 88, 0.5); /* Свечение вокруг контейнера */
+    border-radius: 8px;
+    padding: 50px;
+}
+
+.error-container h1 {
+    font-size: 100px;
+    color: red;
+    margin-bottom: 20px;
+
+}
+
+.error-container h2 {
+
+    font-size: 24px;
+    color: #e9cf58;
+    margin-bottom: 10px;
+}
+
+.error-container p {
+    font-size: 18px;
+    color: #777;
+    margin-bottom: 30px;
+}
+
+.back-button {
+    display: inline-block;
+    padding: 10px 20px;
+    font-size: 16px;
+    color: #fff;
+    background-color: #28a745;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: background-color 0.3s;
+}
+
+.back-button:hover {
+    background-color: #218838;
+}
+
+@media (max-width: 600px) {
+    .error-container {
+        padding: 30px;
+    }
+
+    .error-container h1 {
+        font-size: 80px;
+    }
+
+    .error-container h2 {
+        font-size: 20px;
+    }
+
+    .error-container p {
+        font-size: 16px;
+    }
+
+    .back-button {
+        font-size: 14px;
+    }
+}
+
+</style>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 - Доступ запрещён</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="error-container">
+        <h1>403</h1>
+        <h2>Доступ запрещён</h2>
+        <p>У вас нет прав для доступа к этому ресурсу.</p>
+        <a href="/" class="back-button">Вернуться на главную</a>
+    </div>
+</body>
+</html>

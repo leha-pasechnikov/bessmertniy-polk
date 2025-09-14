@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Информация о герое</title>
+    <style>
+        body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 20px;
+    background-color: #f4f6f8;
+    color: #333;
+    line-height: 1.6;
+}
+
+.hero-info {
+    max-width: 800px;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.3s ease-in-out;
+}
+
+.hero-info:hover {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.hero-info h1 {
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 2em;
+    color: #222;
+}
+
+.hero-info img.main-image {
+    max-width: 400px;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    display: block;
+    margin: 0 auto;
+}
+
+
+.gallery {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+    justify-content: center;
+}
+
+.gallery img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s ease-in-out;
+}
+
+.gallery img:hover {
+    transform: scale(1.05);
+}
+
+.rewards {
+    margin-top: 30px;
+}
+
+.reward-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 12px;
+}
+
+.reward-item img {
+    max-width: 90px;
+    height: auto;
+    border-radius: 8px;
+}
+
+.button {
+    display: inline-block;
+    padding: 10px 18px;
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+    border-radius: 6px;
+    text-align: center;
+    margin-right: 10px;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.button:hover {
+    transform: scale(1.03);
+}
+
+.button.save {
+    background-color: #0d6efd;
+}
+
+.button.save:hover {
+    background-color: #0a58ca;
+}
+
+.button.delete {
+    background-color: #dc3545;
+}
+
+.button.delete:hover {
+    background-color: #bb2d3b;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+.modal-content {
+    background: #fff;
+    padding: 25px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 1.5em;
+}
+
+.close-modal {
+    cursor: pointer;
+    font-size: 26px;
+    color: #999;
+    transition: color 0.2s ease;
+}
+
+.close-modal:hover {
+    color: #333;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1em;
+}
+
+.dynamic-field {
+    margin-top: 10px;
+    position: relative;
+}
+
+.remove-btn {
+    padding: 10px 16px;
+    font-size: 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin-top: 8px;
+}
+
+.remove-btn:hover {
+    background-color: #c82333;
+}
+
+.notification {
+    margin-top: 25px;
+    padding: 12px;
+    border-radius: 6px;
+    display: none;
+    font-weight: bold;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.success {
+    background-color: #d1e7dd;
+    color: #0f5132;
+}
+
+.error {
+    background-color: #f8d7da;
+    color: #842029;
+}
+/* Модальное окно */
+.modal {
+    display: none; /* по умолчанию скрыто */
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+    padding: 40px 0;
+}
+
+/* Контент внутри модального окна */
+.modal-content {
+    background-color: #fff;
+    margin: auto;
+    padding: 30px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 800px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.2);
+    position: relative;
+}
+
+/* Заголовок модалки */
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #eee;
+    margin-bottom: 20px;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 24px;
+}
+
+.close-modal {
+    font-size: 26px;
+    cursor: pointer;
+}
+
+/* Группы полей */
+.form-group {
+    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+label {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+input[type="text"],
+input[type="date"],
+input[type="file"],
+textarea,
+select {
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+/* Кнопки */
+button {
+    padding: 10px 16px;
+    font-size: 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.button:hover {
+    background-color: #c82333;
+}
+
+
+#addImageFieldButton,
+#addRewardFieldButton,
+.delete-img-participant-btn,
+.remove-btn-reward,
+.delete-image-reward {
+    background-color: #e0e0e0;
+    margin-top: 8px;
+}
+
+#addImageFieldButton:hover,
+#addRewardFieldButton:hover {
+    background-color: #d0d0d0;
+}
+
+/* Картинки */
+.image-container img,
+.dynamic-field img {
+    max-width: 100px;
+    border-radius: 4px;
+    margin-top: 5px;
+}
+
+/* Динамические поля */
+.dynamic-field {
+    margin-bottom: 15px;
+    padding: 10px;
+    background-color: #f9f9f9;
+    border: 1px dashed #ccc;
+    border-radius: 6px;
+}
+
+/* Уведомление */
+.notification {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #323232;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 6px;
+    display: none;
+    z-index: 2000;
+}
+
+</style>
+</head>
+<body>
+
+<div class="hero-info">
+    <a href="javascript:history.back()" style="display: inline-block; margin-bottom: 20px; padding: 10px 15px; background-color: #357ab8; color: white; text-decoration: none; border-radius: 6px;">Назад</a>
+    <!-- Основная информация -->
+    <h1>{{ participant.familia }} {{ participant.ima }} {% if participant.otchestvo %}{{ participant.otchestvo }}{%
+        endif %}</h1>
+
+    <!-- Главное изображение -->
+    {% if participant.main_image_url %}
+    <img src="{{ '/static/' + participant.main_image_url }}" alt="Главное изображение" class="main-image">
+    {% endif %}
+
+    <!-- Базовая информация -->
+    {% if session.id ==  participant.id_user_create %}
+    <p><strong>Видимость:</strong> {% if participant.is_visible %}Виден{% else %}Скрыт{% endif %}</p>
+    {% endif %}
+    <p><strong>Дата рождения:</strong> {{ participant.birth_date or 'Не указано' }}</p>
+    <p><strong>Место рождения:</strong> {{ participant.birth_place or 'Не указано' }}</p>
+    <p><strong>Дата смерти:</strong> {{ participant.dearth_date or 'Не указано' }}</p>
+    <p><strong>Место смерти:</strong> {{ participant.dearth_place or 'Не указано' }}</p>
+    <p><strong>Образование:</strong> {{ participant.study or 'Не указано' }}</p>
+    <p><strong>Воинские части:</strong> {{ participant.military_units or 'Не указано' }}</p>
+    <p><strong>Боевые операции:</strong> {{ participant.combat_operations or 'Не указано' }}</p>
+    <p><strong>Военное захоронение:</strong> {{ participant.military_burial or 'Не указано' }}</p>
+    <p><strong>История пользователя:</strong> {{ participant.user_history or 'Не указано' }}</p>
+    <p><strong>Статус:</strong> {% if participant.is_graduate %}Защитник{% else %}Герой{% endif %}</p>
+
+    <!-- Галерея изображений -->
+    {% if images %}
+    <h2>Фотографии</h2>
+    <div class="gallery">
+        {% for image in images %}
+        <img src="{{ '/static/' + image.image_url }}" alt="Фотография">
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Награды -->
+    {% if rewards %}
+    <div class="rewards">
+        <h2>Награды</h2>
+        {% for reward in rewards %}
+        <div class="reward-item">
+            {% if reward.text_reward %}
+            <p><strong>Описание:</strong> {{ reward.text_reward }}</p>
+            {% endif %}
+            {% if reward.image_url %}
+            <img src="{{ '/static/' + reward.image_url }}" alt="Награда">
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Кнопки для редактирования и удаления -->
+    {% if session['id'] == participant.id_user_create %}
+    <button id="editButton" class="button save">Редактировать</button>
+    <button id="deleteButton" class="button delete">Удалить</button>
+    {% endif %}
+</div>
+
+<!-- Модальное окно -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Редактирование информации</h2>
+            <span class="close-modal">&times;</span>
+        </div>
+        <form id="editForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label for="familia">Фамилия:</label>
+                <input type="text" id="familia" name="familia" value="{{ participant.familia or '' }}">
+            </div>
+            <div class="form-group">
+                <label for="ima">Имя:</label>
+                <input type="text" id="ima" name="ima" value="{{ participant.ima or '' }}">
+            </div>
+            <div class="form-group">
+                <label for="otchestvo">Отчество:</label>
+                <input type="text" id="otchestvo" name="otchestvo" value="{{ participant.otchestvo or '' }}">
+            </div>
+            <div class="form-group">
+                <label for="birth_date">Дата рождения:</label>
+                <input type="date" id="birth_date" name="birth_date" value="{{ participant.birth_date or '' }}">
+            </div>
+            <div class="form-group">
+                <label for="birth_place">Место рождения:</label>
+                <input type="text" id="birth_place" name="birth_place" value="{{ participant.birth_place or '' }}">
+            </div>
+            <div class="form-group">
+                <label for="dearth_date">Дата смерти:</label>
+                <input type="date" id="dearth_date" name="dearth_date" value="{{ participant.dearth_date or '' }}">
+            </div>
+            <div class="form-group">
+                <label for="dearth_place">Место смерти:</label>
+                <input type="text" id="dearth_place" name="dearth_place" value="{{ participant.dearth_place or '' }}">
+            </div>
+            <div class="form-group">
+                <label for="study">Образование:</label>
+                <textarea id="study" name="study">{{ participant.study or '' }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="military_units">Воинские части:</label>
+                <textarea id="military_units" name="military_units">{{ participant.military_units or '' }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="combat_operations">Участие в боевых операциях:</label>
+                <textarea id="combat_operations"
+                          name="combat_operations">{{ participant.combat_operations or '' }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="military_burial">Военное захоронение:</label>
+                <textarea id="military_burial" name="military_burial">{{ participant.military_burial or '' }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="user_history">История пользователя:</label>
+                <textarea id="user_history" name="user_history">{{ participant.user_history or '' }}</textarea>
+            </div>
+            <select id="is_graduate" name="is_graduate">
+                <option value="" disabled {% if not participant.is_graduate %}selected{% endif %}>Выберите статус
+                </option>
+                <option value="1" {% if participant.is_graduate== 1 %}selected{% endif %}>Защитник</option>
+                <option value="0" {% if participant.is_graduate== 0 %}selected{% endif %}>Герой</option>
+            </select>
+            <div class="form-group">
+                <label for="main_image">Главное изображение:</label>
+                <input type="file" id="main_image" name="file" accept=".png,.jpg,.jpeg,.webp">
+                {% if participant.main_image_url %}
+                <p class="image-container" data-participant-id="{{ participant.id }}">
+                    Текущее изображение:
+                    <img src="{{ '/static/' + participant.main_image_url }}" alt="Главное изображение"
+                         style="max-width: 100px;">
+                    <button class="main-image-delete" data-participant-id="{{ participant.id }}"
+                            style="border: none; background: none; cursor: pointer; font-size: 18px; ">❌
+                    </button>
+                </p>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label>Дополнительные изображения:</label>
+                <div id="imageFieldsContainer">
+                    {% for image in images %}
+                    <div class="dynamic-field">
+                        {% if image.image_url %}
+                        <p>Текущее изображение: <img src="{{ '/static/' + image.image_url }}" alt="изображение"
+                                                     style="max-width: 100px;"></p>
+                        {% endif %}
+                        <input type="file" class="image-file" accept=".png,.jpg,.jpeg,.webp"
+                               id="participant_image-image-{{ image.id }}">
+                        <button type="button" class="delete-img-participant-btn" data-id="{{image.id}}">Удалить
+                            изображение
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button type="button" id="addImageFieldButton">Добавить изображение</button>
+            </div>
+            <div class="form-group" id="rewards-container" data-participant-id="{{ participant.id }}">
+                <label>Награды:</label>
+                <div id="rewardFieldsContainer">
+                    {% for reward in rewards %}
+                    <div class="dynamic-field">
+                        <textarea class="reward-text"
+                                  id="reward-text-{{ reward.id }}">{{ reward.text_reward or ''}}</textarea>
+                        <input type="file" class="reward-image-file" accept=".png,.jpg,.jpeg,.webp"
+                               id="reward-image-{{ reward.id }}">
+                        {% if reward.image_url %}
+                        <p>Текущее изображение: <img src="{{ '/static/' + reward.image_url }}" alt="изображение" style="max-width: 100px;">
+                            <button class="main-image-delete" data-participant-id="{{ participant.id }}"
+                            style="border: none; background: none; cursor: pointer; font-size: 18px;">❌
+                            </button>
+                        </p>
+                        {% endif %}
+                        <button type="button" class="remove-btn-reward" data-reward-id="{{ reward.id }}">Удалить
+                            награду
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button type="button" id="addRewardFieldButton">Добавить награду</button>
+            </div>
+            <button type="submit" class="button save">Сохранить</button>
+        </form>
+    </div>
+</div>
+<!-- Уведомления -->
+<div id="notification" class="notification"></div>
+
+<script>
+        const csrfToken = "{{ csrf_token() }}";
+        const editButton = document.getElementById('editButton');
+        const deleteButton = document.getElementById('deleteButton');
+        const modal = document.getElementById('editModal');
+        const closeModal = document.querySelector('.close-modal');
+        const editForm = document.getElementById('editForm');
+        const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+        const maxImage = 5; // Максимальное количество доп. изображений
+        const maxReward = 25; // Максимальное количество наград
+        const allowedExtensions = ['jpg', 'jpeg', 'png', 'pdf'];
+
+        // Открытие модального окна
+        editButton.addEventListener('click', () => {
+            modal.style.display = 'flex';
+        });
+
+        // Закрытие модального окна
+        closeModal.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        // Закрытие при клике вне модального окна
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // Добавление полей для изображений
+        document.getElementById('addImageFieldButton').addEventListener('click', function () {
+            const container = document.getElementById('imageFieldsContainer');
+            if (container.children.length >= maxImage) {
+                showNotification('error', `Можно добавить не более ${maxImage} изображений.`);
+                return;
+            }
+            const newField = document.createElement('div');
+            newField.className = 'dynamic-field';
+            newField.innerHTML = `
+                <input type="file" class="image-file" accept=".png,.jpg,.jpeg,.webp" id="participant_image-image-0">
+                <button type="button" class="remove-btn">Удалить</button>
+            `;
+            container.appendChild(newField);
+            newField.querySelector('.remove-btn').addEventListener('click', function () {
+                container.removeChild(newField);
+            });
+        });
+
+        // Добавление полей для наград
+        document.getElementById('addRewardFieldButton').addEventListener('click', function () {
+            const container = document.getElementById('rewardFieldsContainer');
+            if (container.children.length >= maxReward) {
+                showNotification('error', `Можно добавить не более ${maxReward} наград.`);
+                return;
+            }
+            const newField = document.createElement('div');
+            newField.className = 'dynamic-field';
+            newField.innerHTML = `
+                <textarea class="reward-text" placeholder="Описание награды" id="reward-text-0"></textarea>
+                <input type="file" class="reward-image-file" accept=".png,.jpg,.jpeg,.webp" id="id="reward-image-0"">
+                <button type="button" class="remove-btn">Удалить</button>
+            `;
+            container.appendChild(newField);
+            newField.querySelector('.remove-btn').addEventListener('click', function () {
+                container.removeChild(newField);
+            });
+        });
+
+        document.getElementById('editForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData();
+            const fields = [
+                'familia', 'ima', 'otchestvo', 'birth_date', 'birth_place', 'dearth_date',
+                'dearth_place', 'study', 'military_units', 'combat_operations', 'military_burial',
+                'user_history', 'is_graduate'
+            ];
+
+            let isValid = true;
+
+            fields.forEach(field => {
+                const inputElement = document.getElementById(field);
+                if (inputElement) {
+                    const value = inputElement.value.trim();
+                    if ((field === 'familia' || field === 'ima') && !value) {
+                        alert(`Поле "${field}" обязательно для заполнения.`);
+                        isValid = false;
+                        return;
+                    }
+                    if (value) {
+                        formData.append(field, value);
+                    }
+                }
+            });
+
+            if (!isValid) return;
+
+            const mainImageInput = document.getElementById('main_image');
+            if (mainImageInput.files.length > 0) {
+                const file = mainImageInput.files[0];
+                if (file.size > MAX_FILE_SIZE) {
+                    alert(`Файл ${file.name} слишком большой (не более 10 МБ).`);
+                    return;
+                }
+                const extension = file.name.split('.').pop().toLowerCase();
+                if (!allowedExtensions.includes(extension)) {
+                    alert(`Недопустимое расширение файла. Разрешены: ${allowedExtensions.join(', ')}`);
+                    return;
+                }
+                formData.append('file', file);
+            }
+
+            try {
+                const response = await fetch(`/participant/{{ participant.id }}`, {
+                    method: 'PUT',
+                    headers: {
+                        'X-CSRFToken': csrfToken // Передача CSRF-токена в заголовке
+                    },
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    alert(errorData.message || 'Ошибка при сохранении изменений.');
+                    return;
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                alert('Произошла ошибка при отправке данных.');
+                return;
+            }
+
+            // Обработка наград
+            const rewards = document.querySelectorAll('.reward-text');
+            const rewardFiles = document.querySelectorAll('.reward-image-file');
+            const participantId = '{{ participant.id }}';
+
+            let rewardPromises = Array.from(rewards).map(async (reward, index) => {
+                const rewardId = reward.id.split('-')[2];
+                const rewardValue = reward.value.trim();
+
+                if (!rewardValue) {
+                    alert(`Текст награды с ID ${rewardId} не может быть пустым.`);
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('text_reward', reward.value);
+
+                const rewardFile = rewardFiles[index];
+                if (rewardFile.files[0]) {
+                    const file = rewardFile.files[0];
+                    if (file.size > MAX_FILE_SIZE) {
+                        alert(`Файл награды ${file.name} слишком большой (не более 10 МБ).`);
+                        return;
+                    }
+                    const extension = file.name.split('.').pop().toLowerCase();
+                    if (!allowedExtensions.includes(extension)) {
+                        alert(`Недопустимое расширение файла. Разрешены: ${allowedExtensions.join(', ')}`);
+                        return;
+                    }
+                    formData.append('file', file);
+                }
+
+                const url = `/reward/${participantId}/${rewardId}`;
+                const method = rewardId === "0" ? 'POST' : 'PUT';
+
+                return fetch(url, { method, headers: {
+                        'X-CSRFToken': csrfToken // Передача CSRF-токена в заголовке
+                    },body: formData })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'error') {
+                            console.error('Ошибка:', data.message);
+                            alert(`Ошибка: ${data.message}`);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Ошибка при отправке данных награды.');
+                    });
+            });
+
+            // Обработка изображений
+            const imagesFiles = document.querySelectorAll('.image-file');
+
+            let imagePromises = Array.from(imagesFiles).map(async (image) => {
+                const imagedId = image.id.split('-')[2];
+
+                if (!image.files || image.files.length === 0) {
+                    return;
+                }
+
+                const file = image.files[0];
+                if (file.size > MAX_FILE_SIZE) {
+                    alert(`Файл изображения ${file.name} слишком большой (не более 10 МБ).`);
+                    return;
+                }
+                const extension = file.name.split('.').pop().toLowerCase();
+                if (!allowedExtensions.includes(extension)) {
+                    alert(`Недопустимое расширение файла. Разрешены: ${allowedExtensions.join(', ')}`);
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('file', image.files[0]);
+
+                const url = `/image_participant/${participantId}/${imagedId}`;
+                const method = imagedId === "0" ? 'POST' : 'PUT';
+
+                return fetch(url, { method, headers: {
+                        'X-CSRFToken': csrfToken // Передача CSRF-токена в заголовке
+                    },body: formData })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'error') {
+                            console.error('Ошибка:', data.message);
+                            alert(`Ошибка: ${data.message}`);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Ошибка при отправке данных доп изображения.');
+                    });
+            });
+
+            // Ждём завершения всех fetch-запросов
+            await Promise.all([...rewardPromises, ...imagePromises]);
+
+            // После завершения всех операций перезагружаем страницу
+            location.reload();
+        });
+
+
+
+
+
+        // Удаление участника через JS (DELETE)
+        deleteButton.addEventListener('click', async () => {
+            if (!confirm('Вы уверены, что хотите удалить участника?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/participant/{{ participant.id }}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRFToken': csrfToken // Передача CSRF-токена в заголовке
+                    }
+                });
+
+                if (response.ok) {
+                    alert('Участник успешно удалён.');
+                    window.location.href = '/personal'; // Переход на страницу списка участников
+                } else {
+                    alert('Ошибка при удалении участника.');
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                alert('Произошла ошибка при удалении.');
+            }
+        });
+
+        document.querySelectorAll('.delete-img-participant-btn').forEach(button => {
+            button.addEventListener('click', function () {
+                event.preventDefault();
+                    if (!confirm('Вы уверены, что хотите удалить доп изображение?')) {
+                        return;
+                }
+                const id = this.getAttribute('data-id');
+
+                fetch(`/image_participant/{{ participant.id }}/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRFToken': csrfToken // Передача CSRF-токена в заголовке
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        this.closest('.dynamic-field').remove(); // Удаляем родительский контейнер
+                    } else {
+                        alert('Ошибка при удалении изображения');
+                    }
+                })
+                .catch(error => console.error('Ошибка:', error));
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Находим контейнер с наградами
+            const rewardsContainer = document.getElementById('rewards-container');
+
+            if (!rewardsContainer) {
+                console.error('Элемент с id="rewards-container" не найден.');
+                return;
+            }
+
+            // Извлекаем ID участника из data-атрибута
+            const participantId = rewardsContainer.dataset.participantId;
+
+            // Назначаем обработчики событий для всех кнопок "Удалить награду"
+            document.querySelectorAll('.remove-btn-reward').forEach(button => {
+                button.addEventListener('click', async (event) => {
+                    // Показываем диалоговое окно с вопросом
+                    const isConfirmed = confirm("Вы точно хотите удалить эту награду?");
+
+                    // Если пользователь нажал "Нет", прекращаем выполнение
+                    if (!isConfirmed) {
+                        console.log("Удаление отменено пользователем.");
+                        return;
+                    }
+
+                    // Извлекаем ID награды из data-атрибута
+                    const rewardId = event.target.dataset.rewardId;
+                    const url = `/reward/${participantId}/${rewardId}`; // Формируем URL
+
+                    try {
+                        // Отправляем DELETE-запрос
+                        const response = await fetch(url, { method: 'DELETE', headers: {
+                        'X-CSRFToken': csrfToken // Передача CSRF-токена в заголовке
+                    }});
+
+                        if (response.ok) {
+                            console.log('Награда успешно удалена');
+
+                            // Удаляем родительский блок .dynamic-field
+                            const dynamicField = event.target.closest('.dynamic-field');
+                            if (dynamicField) {
+                                dynamicField.remove(); // Удаляем блок
+                            }
+                        } else {
+                            const data = await response.json();
+                            console.error('Ошибка при удалении награды:', data.message);
+                            alert(`Ошибка: ${data.message}`);
+                        }
+                    } catch (error) {
+                        console.error('Ошибка при отправке запроса:', error);
+                        alert('Произошла ошибка при удалении награды.');
+                    }
+                });
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const rewardsContainer = document.getElementById('rewards-container');
+
+            if (!rewardsContainer) {
+                console.error('Элемент с id="rewards-container" не найден.');
+                return;
+            }
+
+            const participantId = rewardsContainer.dataset.participantId;
+
+            document.querySelectorAll('.delete-image-reward').forEach(button => {
+                button.addEventListener('click', async (event) => {
+                    if (!confirm('Вы уверены, что хотите удалить главную фотографию?')) {
+                        return;
+                    }
+                    const rewardId = event.target.dataset.rewardId;
+                    const url = `/reward-image/${participantId}/${rewardId}`;
+
+                    try {
+                        const response = await fetch(url, { method: 'DELETE',headers: {
+                        'X-CSRFToken': csrfToken // Передача CSRF-токена в заголовке
+                    } });
+
+                        if (response.ok) {
+                            console.log('Изображение успешно удалено');
+
+                            // Удаляем контейнер без повторного назначения обработчиков
+                            const fieldContainer = event.target.closest('.dynamic-field');
+                            if (fieldContainer) {
+                                fieldContainer.remove();
+                            }
+                        } else {
+                            const data = await response.json();
+                            console.error('Ошибка при удалении изображения:', data.message);
+                            alert(`Ошибка: ${data.message}`);
+                        }
+                    } catch (error) {
+                        console.error('Ошибка при отправке запроса:', error);
+                        alert('Произошла ошибка при удалении изображения.');
+                    }
+                });
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Обработчик для кнопки удаления главного изображения
+            document.querySelectorAll('.main-image-delete').forEach(button => {
+                button.addEventListener('click', async (event) => {
+
+                    // Предотвращаем отправку формы
+                    event.preventDefault();
+                    if (!confirm('Вы уверены, что хотите удалить главную фотографию?')) {
+                        return;
+                    }
+                    const participantId = event.target.dataset.participantId;
+                    const container = event.target.closest('.image-container');
+                    const url = `/main-image/${participantId}`;
+
+                    try {
+                        const response = await fetch(url, {
+                            method: 'DELETE',
+                            headers: {
+                        'X-CSRFToken': csrfToken // Передача CSRF-токена в заголовке
+                    }
+                        });
+
+                        const data = await response.json();
+                        if (response.ok) {
+                            // Удаляем контейнер изображения и кнопки
+                            container.remove();
+                        } else {
+                            console.error(`Ошибка: ${data.message}`);
+                        }
+                    } catch (error) {
+                        console.error('Ошибка:', error);
+                    }
+                });
+            });
+        });
+
+
+
+        // Функция для отображения уведомлений
+        function showNotification(type, message) {
+            const notification = document.getElementById('notification');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            notification.style.display = 'block';
+
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 5000);
+        }
+
+
+
+</script>
+</body>
+</html>
